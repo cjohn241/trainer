@@ -1,7 +1,8 @@
 // claim.js — Scan to claim (#claim/...).
 //
 // When a workout ends, the TV shows a QR code: the battle walk's victory screen, the end of
-// a strength video, or a card after a Down Dog class. Scanning it with the phone's camera
+// a strength video, a card after a Down Dog class, or the Hinge Health PT card that follows it.
+// Scanning it with the phone's camera
 // opens this screen with the workout filled in. One tap claims it.
 // Nothing is saved until you tap, and the same code only counts once.
 //
@@ -9,6 +10,7 @@
 //   #claim/walk?d=2026-11-20&lv=1&mi=1.31&min=27&f=Couch Slime&id=w1795...   a battle walk
 //   #claim/yoga?d=2026-11-19&min=17&id=y1795...                               a Down Dog class
 //   #claim/strength?d=2026-11-19&t=strength-b&id=s2026-11-19-strength-b      a strength video
+//   #claim/pt?d=2026-11-29&id=p2026-11-29                                     Hinge Health PT (one gem a day)
 
 /** The claim in the address. */
 function claimFromHash() {
@@ -43,7 +45,7 @@ async function markClaimed(id) {
 async function renderClaim(main) {
   const c = claimFromHash();
   const template = c.kind === 'strength' ? TEMPLATES[c.templateId] : null;
-  const makesSense = c.id && (c.kind === 'walk' || c.kind === 'yoga' || (c.kind === 'strength' && template));
+  const makesSense = c.id && (c.kind === 'walk' || c.kind === 'yoga' || c.kind === 'pt' || (c.kind === 'strength' && template));
 
   function card(title, say, facts, buttons) {
     main.innerHTML = `
@@ -69,12 +71,20 @@ async function renderClaim(main) {
     const sessions = await db.getAll('sessions');
     const logged = template && sessions.find((s) => s.templateId === c.templateId && s.date === c.date && s.done.length);
     const from = c.date !== dateKey() ? ` From ${c.date}.` : '';
+    const gemIn = c.kind === 'pt' && (await db.get('treasures', gemId(CURRENT_TREASURE, c.date)));
 
     if (c.kind === 'walk') {
       card(`Battle Walk · Level ${c.level}`, c.foe ? `${c.foe} is down. I watched. Take the XP.` : 'I watched. Take the XP.',
         `${c.miles.toFixed(2)} miles · ${c.minutes} min.${from}`,
         `<button class="btn-gold big" data-action="claim">Claim it · ${TUNING.xpWalk} XP</button>
          <button class="btn-quiet" data-action="home">Not now</button>`);
+    } else if (gemIn) {
+      card('Hinge Health PT', "That day's gem is already in the chest.", '',
+        '<a class="btn-gold big" href="#treasure">See the chest</a>');
+    } else if (c.kind === 'pt') {
+      card('Hinge Health PT', 'All of it? Then the gem is yours.', `${TREASURES[CURRENT_TREASURE].name}.${from}`,
+        `<button class="btn-gold big" data-action="claim">I did my PT · gem</button>
+         <button class="btn-quiet" data-action="home">Not yet</button>`);
     } else if (c.kind === 'yoga') {
       card('Down Dog on the TV', 'You bent. Fine. Log it.', `${c.minutes} min.${from} Pick the type and log it.`,
         `<button class="btn-gold big" data-action="claim">Log it</button>
@@ -98,6 +108,7 @@ async function renderClaim(main) {
       if (c.kind === 'yoga') return openYogaSheet({ from: 'tv', minutes: Math.max(1, c.minutes), claimId: c.id });
       button.disabled = true; // one tap, one claim
       if (c.kind === 'walk') return claimWalk(c);
+      if (c.kind === 'pt') { await markClaimed(c.id); return earnGem(c.date); }
       await markClaimed(c.id);
       return startQuest(c.templateId, 4); // 4 = as written, the same sets Mara coached on the TV
     };

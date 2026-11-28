@@ -1,0 +1,21 @@
+Music for Mara's live TV workout (strength.html)
+
+Every song here is free to use. The CC0 ones need no credit, but they get one anyway.
+Changes made for the TV: trimmed, set to the same loudness, and the battle songs
+were cut before their fade-out and joined end to start so they loop.
+
+quest.mp3     "Treasure Hunter" by Tad Miller. CC0. https://opengameart.org/node/127124
+inn.mp3       "The Old Tower Inn" by RandomMind. CC0. https://opengameart.org/node/87510
+battle-1.mp3  "Medieval: Battle" by RandomMind. CC0. https://opengameart.org/content/medieval-battle
+battle-2.mp3  "Battle Theme A" by cynicmusic (cynicmusic.com, pixelsphere.org). CC0.
+              https://opengameart.org/content/battle-theme-a
+battle-3.mp3  "Land of Fearless" by Alexandr Zhelanov (soundcloud.com/alexandr-zhelanov).
+              CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+              https://opengameart.org/node/79931
+rest-1.mp3    "King's Feast" by RandomMind. CC0. https://opengameart.org/node/88287
+rest-2.mp3    "Medieval: Market Day" by RandomMind. CC0. https://opengameart.org/content/medieval-market-day
+victory.mp3   "Medieval: Victory Theme" by RandomMind. CC0. https://opengameart.org/content/medieval-victory-theme
+
+Where each one plays: quest during the intro, inn during "Up next", the battle songs during
+sets (a different one for each exercise), the feast and market songs during rests, and the
+victory theme on "Quest complete".

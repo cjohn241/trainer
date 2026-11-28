@@ -8,8 +8,8 @@
 
 const APP = {
   name: 'The Brawnforge',
-  version: '0.6',       // sw.js: brawnforge-v11
-  releasedOn: '2026-11-03', // kept from v0.2 on purpose: the Oath (v0.3) and The Bend (v0.4) skipped the freeze and don't restart it. Freeze ends 2026-11-17. Scan to claim (v0.5) and Form cards (v0.6) skipped it too.
+  version: '0.7',       // sw.js: brawnforge-v12
+  releasedOn: '2026-11-03', // kept from v0.2 on purpose: the Oath (v0.3) and The Bend (v0.4) skipped the freeze and don't restart it. Freeze ends 2026-11-17. Scan to claim (v0.5), Form cards (v0.6) and the PT claim (v0.7) skipped it too.
   freezeDays: 14,
-  whatsNew: 'Form cards: every Strength A and B move has a How to do it button. It shows the setup, three cues, the most common mistake, where you should feel it, and a free demo video. Each card opens on its own the first time you do that move.',
+  whatsNew: 'PT after yoga: when Down Dog ends on the TV, Mara calls your Hinge Health exercises and puts up a code. Scan it when you finish and today\'s gem drops into the yoga mat chest.',
 };

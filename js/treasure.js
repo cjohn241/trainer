@@ -44,9 +44,9 @@ function ptButtonHtml(rows) {
   return `<button class="btn" data-action="pt">${esc(t.from)} · gem ${tally}</button>`;
 }
 
-/** "Did my PT exercises": save today's gem, give its XP, and show the Done screen. */
-async function earnGem() {
-  const date = dateKey();
+/** "Did my PT exercises": save the day's gem, give its XP, and show the Done screen.
+ *  The date is today, unless a PT claim code from the TV says another day. */
+async function earnGem(date = dateKey()) {
   const id = gemId(CURRENT_TREASURE, date);
   if (await db.get('treasures', id)) { location.hash = '#treasure'; return; } // one gem a day
   const row = { id, kind: 'gem', treasure: CURRENT_TREASURE, date, at: Date.now(), xp: TUNING.xpPtExercises };

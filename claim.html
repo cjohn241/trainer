@@ -6,13 +6,15 @@
   <title>Claim it · The Brawnforge</title>
   <!--
     claim.html - Mara's "scan to claim" card for the TV. tv-cue/cast_mara.py casts it after a
-    Down Dog class or a strength video ends. (The battle walk shows its own code on its victory
-    screen.) Scanning the code with the phone opens The Brawnforge with the workout filled in.
+    Down Dog class or a strength video ends, and after a Down Dog class, for your Hinge Health PT.
+    (The battle walk shows its own code on its victory screen.) Scanning the code with the phone
+    opens The Brawnforge with the workout filled in.
     Display only: no buttons, no saved data.
 
     In the address:
       kind=yoga&min=17&d=2026-11-19&id=y1795...             a Down Dog class
       kind=strength&t=strength-b&d=2026-11-19&id=s...        a strength video
+      kind=pt&d=2026-11-29&id=p2026-11-29                    Hinge Health PT: scan when you're done
       still=1                                                no code (the picture for Mara's voice clip)
   -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +51,7 @@
     <div>
       <p class="brand">The Brawnforge</p>
       <h1 id="title">Done</h1>
-      <p class="line">Scan the code with your phone to claim it.</p>
+      <p class="line" id="line">Scan the code with your phone to claim it.</p>
       <p class="facts" id="facts"></p>
     </div>
     <div>
@@ -74,6 +76,11 @@
         sprite = 'yoga-dog';
         document.getElementById('title').textContent = 'Yoga done';
         document.getElementById('facts').textContent = `${params.get('min') || '?'} minutes of Down Dog. You bent. Fine.`;
+      } else if (kind === 'pt') {
+        sprite = 'glute-bridge';
+        document.getElementById('title').textContent = 'Hinge time';
+        document.getElementById('line').textContent = 'Open Hinge Health on your phone and do today\'s exercises. Then scan the code.';
+        document.getElementById('facts').textContent = 'One gem for the yoga mat chest.';
       } else if (template) {
         sprite = params.get('t') === 'strength-b' ? 'db-rdl' : 'goblet-squat';
         document.getElementById('title').textContent = template.name + ' done';
