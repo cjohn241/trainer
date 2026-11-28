@@ -103,6 +103,10 @@
     .with-demo .bar { margin-top: 16px; height: 18px; }
 
     .sound-note { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 18px; color: var(--ember); }
+    /* check=1 (workout-test.bat): which page version this is and the screen size the TV gives it.
+       Placed in from the edges, so it still shows on a TV that zooms in and cuts the edges off. */
+    .check { position: fixed; left: 8vw; bottom: 8vh; margin: 0; padding: .4em .8em; font: 700 2.4vh/1.3 var(--body);
+             background: #000; color: #fff; border: 2px solid var(--gold); border-radius: 8px; z-index: 9; }
   </style>
 </head>
 <body>
@@ -122,20 +126,28 @@
   </div>
   <p class="sound-note" id="soundNote" hidden>Mara's voice is off on this screen. The timer still runs.</p>
   </div>
+  <p class="check" id="check" hidden></p>
 
   <script src="js/data/sprites.js"></script>
   <script src="js/sprite.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
 
+    const PAGE_VERSION = 3; // goes up with every change, so the test can show which copy the TV loaded
+
     // Scale the 1280 x 720 stage to fit the screen, centered, without stretching it
     function fit() {
       const s = Math.min(innerWidth / 1280, innerHeight / 720);
       const x = (innerWidth - 1280 * s) / 2, y = (innerHeight - 720 * s) / 2;
       $('stage').style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+      if (new URLSearchParams(location.search).has('check')) {
+        $('check').hidden = false;
+        $('check').textContent = `Page v${PAGE_VERSION} · screen ${innerWidth} × ${innerHeight} · zoom ${devicePixelRatio} · fit ${s.toFixed(2)}`;
+      }
     }
     addEventListener('resize', fit);
     fit();
+    setInterval(fit, 2000); // in case the TV sizes the page after it loads without saying so
 
     const params = new URLSearchParams(location.search);
     const WID = /^strength-[ab]$/.test(params.get('w') || '') ? params.get('w') : 'strength-a';

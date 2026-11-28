@@ -118,6 +118,7 @@ async function renderWorkout(main) {
         <p class="cue">${esc(ex.cues[0])}</p>
         ${secondCue}
         <div class="badges">${ex.evidence.map(badgeHtml).join('')}</div>
+        ${FORM_CARDS[exId] ? '<button class="btn" data-action="form">How to do it · demo video</button>' : ''}
 
         <p class="set-count">Set ${done.length + 1} of ${step.sets}${ex.perSide ? ` · ${esc(ex.perSide)}` : ''}</p>
         ${step.seconds ? work : loadRow(ex) + stepper('reps', String(pick.reps), `reps · aim for ${ex.reps[0]}–${ex.reps[1]}`)}
@@ -129,6 +130,7 @@ async function renderWorkout(main) {
       </section>
     `;
     playSprite(main.querySelector('canvas.mara'), exerciseSprite(exId));
+    firstTimeForm(exId); // the first time you do this move, its form card opens on its own
 
     if (step.seconds) {
       timer = setInterval(() => {
@@ -248,6 +250,7 @@ async function renderWorkout(main) {
     if (action === 'skip-rest') { resting = false; return draw(); }
     if (action === 'home') { location.hash = '#home'; return; }
     if (action === 'cue') { showSecondCue = true; return draw(); }
+    if (action === 'form') { showFormCard(exerciseAt(pos.i)); return; }
 
     if (action === 'reps-down') pick.reps = Math.max(1, pick.reps - 1);
     if (action === 'reps-up') pick.reps += 1;
@@ -286,4 +289,46 @@ async function renderWorkout(main) {
 
   draw();
   return () => { stopTimer(); letScreenSleep(); };
+}
+
+
+// ---------- Form cards (v0.6) ----------
+
+/** Open the "How to do it" card for one move (see data/form.js). */
+function showFormCard(exId) {
+  const card = FORM_CARDS[exId];
+  const ex = EXERCISES[exId];
+  if (!card || !ex) return;
+  openSheet(`
+    <div class="form-card">
+      <h3>${esc(ex.name)}</h3>
+      <p class="form-label">Set up</p>
+      <p>${esc(card.setup)}</p>
+      <p class="form-label">During the set</p>
+      <ol>${card.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+      <p class="form-label">Watch for</p>
+      <p><b>${esc(card.mistake)}</b> ${esc(card.fix)}</p>
+      <p class="form-label">You should feel it</p>
+      <p>${esc(card.feelIt)}</p>
+      ${card.tip ? `<p class="form-label">Tip</p><p>${esc(card.tip)}</p>` : ''}
+      <p class="form-label">Check yourself</p>
+      <p>${esc(FORM_RULES.filmCheck)} Film from the ${esc(card.filmAngle)}.</p>
+      <p class="form-stop">${esc(FORM_RULES.stopIf)}</p>
+      <a class="btn-gold" href="${esc(card.video)}" target="_blank" rel="noopener">Watch the demo</a>
+      ${card.videoNote ? `<p class="muted small">${esc(card.videoNote)}</p>` : ''}
+      ${card.page !== card.video ? `<p><a href="${esc(card.page)}" target="_blank" rel="noopener">Read the steps</a></p>` : ''}
+      <p class="muted small">Demo: ${esc(card.source)}</p>
+    </div>
+  `);
+}
+
+/** The first time you reach a move that has a card, open it on its own. Once per move, ever. */
+async function firstTimeForm(exId) {
+  if (!FORM_CARDS[exId]) return;
+  if (!document.getElementById('sheet').hidden) return; // something else is open, like What's new
+  const row = (await db.get('meta', 'formSeen')) || { key: 'formSeen', ids: [] };
+  if (row.ids.includes(exId)) return;
+  row.ids.push(exId);
+  await db.put('meta', row);
+  showFormCard(exId);
 }

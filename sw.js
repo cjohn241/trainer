@@ -12,7 +12,7 @@
 // start with 'brawnforge-'.
 
 const CACHE_PREFIX = 'brawnforge-';
-const CACHE_NAME = 'brawnforge-v10';
+const CACHE_NAME = 'brawnforge-v11';
 const FONT_CACHE = 'brawnforge-fonts';
 
 const APP_FILES = [
@@ -27,6 +27,7 @@ const APP_FILES = [
   './js/data/equipment.js',
   './js/data/evidence.js',
   './js/data/exercises.js',
+  './js/data/form.js',
   './js/data/templates.js',
   './js/data/loot.js',
   './js/data/walks.js',
