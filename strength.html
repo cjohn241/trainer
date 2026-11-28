@@ -31,11 +31,14 @@
       --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
     body {
       background: radial-gradient(ellipse at 26% 60%, rgba(232, 130, 58, .16), transparent 55%), var(--bg);
       color: var(--ink); font-family: var(--body);
     }
+    /* Everything is laid out on a 1280 x 720 stage, then scaled to fit whatever screen size
+       the TV gives the page (fit() below). So it looks the same on any TV. */
+    #stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
     .frame { position: absolute; inset: 0; padding: 40px 80px 36px; display: flex; flex-direction: column; }
 
     .top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 24px; }
@@ -103,6 +106,7 @@
   </style>
 </head>
 <body>
+  <div id="stage">
   <div class="frame">
     <div class="top"><span class="quest" id="quest"></span><span class="dots" id="dots"></span></div>
     <div class="body">
@@ -117,11 +121,22 @@
     </div>
   </div>
   <p class="sound-note" id="soundNote" hidden>Mara's voice is off on this screen. The timer still runs.</p>
+  </div>
 
   <script src="js/data/sprites.js"></script>
   <script src="js/sprite.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
+
+    // Scale the 1280 x 720 stage to fit the screen, centered, without stretching it
+    function fit() {
+      const s = Math.min(innerWidth / 1280, innerHeight / 720);
+      const x = (innerWidth - 1280 * s) / 2, y = (innerHeight - 720 * s) / 2;
+      $('stage').style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    }
+    addEventListener('resize', fit);
+    fit();
+
     const params = new URLSearchParams(location.search);
     const WID = /^strength-[ab]$/.test(params.get('w') || '') ? params.get('w') : 'strength-a';
     const SPEED = Number(params.get('speed')) || 1;
