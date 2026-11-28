@@ -105,8 +105,10 @@
     .sound-note { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 18px; color: var(--ember); }
     /* check=1 (workout-test.bat): which page version this is and the screen size the TV gives it.
        Placed in from the edges, so it still shows on a TV that zooms in and cuts the edges off. */
-    .check { position: fixed; left: 8vw; bottom: 8vh; margin: 0; padding: .4em .8em; font: 700 2.4vh/1.3 var(--body);
-             background: #000; color: #fff; border: 2px solid var(--gold); border-radius: 8px; z-index: 9; }
+    .check { position: fixed; left: 6px; top: 6px; margin: 0; padding: 6px 10px; font: 700 16px/1.35 var(--body);
+             background: #000; color: #fff; border: 2px solid var(--gold); border-radius: 8px; z-index: 9; max-width: 90%; }
+    /* An invisible box exactly one screen big, measured the same way the TV's other pages size things (vw, vh) */
+    #probe { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; visibility: hidden; pointer-events: none; }
   </style>
 </head>
 <body>
@@ -127,22 +129,40 @@
   <p class="sound-note" id="soundNote" hidden>Mara's voice is off on this screen. The timer still runs.</p>
   </div>
   <p class="check" id="check" hidden></p>
+  <div id="probe"></div>
 
   <script src="js/data/sprites.js"></script>
   <script src="js/sprite.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
 
-    const PAGE_VERSION = 3; // goes up with every change, so the test can show which copy the TV loaded
+    const PAGE_VERSION = 4; // goes up with every change, so the test can show which copy the TV loaded
+
+    // How big the screen really is. Browsers can report this a few ways, and a TV can disagree
+    // with itself, so take the smallest. Too small just leaves a thin border. Too big cuts things off.
+    function screenSize() {
+      const probe = $('probe').getBoundingClientRect();
+      const vv = window.visualViewport;
+      const pick = (list) => Math.min(...list.filter((n) => n > 0));
+      return {
+        w: pick([innerWidth, document.documentElement.clientWidth, probe.width, vv ? vv.width : 0]),
+        h: pick([innerHeight, document.documentElement.clientHeight, probe.height, vv ? vv.height : 0]),
+        probe, vv,
+      };
+    }
 
     // Scale the 1280 x 720 stage to fit the screen, centered, without stretching it
     function fit() {
-      const s = Math.min(innerWidth / 1280, innerHeight / 720);
-      const x = (innerWidth - 1280 * s) / 2, y = (innerHeight - 720 * s) / 2;
+      const { w, h, probe, vv } = screenSize();
+      const s = Math.min(w / 1280, h / 720);
+      const x = (w - 1280 * s) / 2, y = (h - 720 * s) / 2;
       $('stage').style.transform = `translate(${x}px, ${y}px) scale(${s})`;
       if (new URLSearchParams(location.search).has('check')) {
+        const r = (n) => Math.round(n);
         $('check').hidden = false;
-        $('check').textContent = `Page v${PAGE_VERSION} · screen ${innerWidth} × ${innerHeight} · zoom ${devicePixelRatio} · fit ${s.toFixed(2)}`;
+        $('check').textContent = `Page v${PAGE_VERSION} · used ${r(w)}×${r(h)} · fit ${s.toFixed(2)} · `
+          + `inner ${innerWidth}×${innerHeight} · vw ${r(probe.width)}×${r(probe.height)} · `
+          + `visual ${vv ? r(vv.width) + '×' + r(vv.height) : 'none'} · screen ${screen.width}×${screen.height} · dpr ${devicePixelRatio}`;
       }
     }
     addEventListener('resize', fit);
